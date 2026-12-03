@@ -13,10 +13,10 @@
             margin: 0; 
             padding: 15px 20px; 
             box-sizing: border-box;
-            height: 100vh; 
+            min-height: 100vh; 
             display: flex;
             flex-direction: column;
-            overflow: hidden; 
+            overflow-y: auto; 
         }
         h1, h2, h3 { color: #2c3e50; }
         
@@ -41,16 +41,53 @@
         .btn-danger:hover { background-color: #c0392b; }
         .btn-warning { background-color: #d35400; color: white; }
         .btn-warning:hover { background-color: #a84300; }
-        
-        .grid-container { 
-            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 15px; 
-            height: 40vh; 
-            min-height: 270px;
+        .btn-outline { background-color: #fff; color: #2c3e50; border: 1px solid #ccc; padding: 4px 10px; font-size: 12px; }
+        .btn-outline.active { background-color: #2980b9; color: #fff; border-color: #2980b9; }
+
+        /* Collapsible Settings Drawer */
+        .settings-drawer {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+            margin-bottom: 15px;
+            overflow: hidden;
             flex-shrink: 0;
+        }
+        .settings-drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 18px;
+            cursor: pointer;
+            background: #f8fafc;
+            border-bottom: 1px solid #eee;
+            user-select: none;
+        }
+        .settings-drawer-header:hover { background: #f1f5f9; }
+        .settings-drawer-header h2 {
+            margin: 0;
+            font-size: 15px;
+            color: #1a5276;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .settings-drawer-body {
+            padding: 15px;
+            display: block;
+        }
+        .settings-drawer-body.collapsed {
+            display: none;
+        }
+
+        .grid-container { 
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; 
+            height: 42vh; 
+            min-height: 280px;
         }
         
         .panel { 
-            background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); 
+            background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #e6e9ed;
             display: flex; flex-direction: column; overflow: hidden; 
         }
         .panel h2 { 
@@ -134,11 +171,61 @@
         .item-row input[type="date"] { font-size: 11px; }
         .current-balance-display { color: #27ae60; font-weight: bold; font-size: 13px; margin: 5px 0 10px 0; background: #eafaf1; padding: 6px; border-radius: 4px; text-align: center; border: 1px solid #c8e6c9;}
 
-        .chart-container { 
-            background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); 
-            flex: 1; 
-            min-height: 0; 
-            position: relative; 
+        /* Charts Layout */
+        .charts-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex: 1;
+        }
+        .chart-card {
+            background: #fff;
+            padding: 15px 18px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+        .chart-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .chart-card-header h2 {
+            margin: 0;
+            font-size: 16px;
+            color: #1a5276;
+        }
+        .chart-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .chart-canvas-box {
+            position: relative;
+            height: 360px;
+            width: 100%;
+        }
+        .chart-canvas-box.monthly-box {
+            height: 300px;
+        }
+        .empty-chart-state {
+            display: none;
+            position: absolute;
+            inset: 0;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 10px;
+            color: #7f8c8d;
+            font-size: 14px;
+            background: #fafafa;
+            border: 1px dashed #dcdcdc;
+            border-radius: 6px;
         }
         
         /* Modals */
@@ -166,14 +253,15 @@
         .growth-neu { color: #7f8c8d; }
 
         @media (max-width: 768px) {
-            body { height: auto; overflow-y: auto; padding: 10px; }
+            body { padding: 10px; }
             .dashboard-header { flex-direction: column; align-items: flex-start; gap: 12px; }
             .dashboard-header > div { display: flex; flex-wrap: wrap; width: 100%; gap: 6px; }
             .dashboard-header > div > button { flex: 1 1 calc(50% - 6px); padding: 10px; font-size: 13px; }
             .grid-container { display: flex; flex-direction: column; height: auto; min-height: auto; }
             .panel { height: auto; overflow: visible; }
             .scrollable-content { overflow-y: visible; }
-            .chart-container { height: 400px; flex: none; margin-bottom: 20px; }
+            .chart-canvas-box { height: 320px; }
+            .chart-canvas-box.monthly-box { height: 280px; }
             .modal-content, .modal-content.small { width: 100%; height: 100%; margin: 0; border-radius: 0; padding: 15px; max-height: none;}
             .details-table th, .details-table td { padding: 6px 8px; font-size: 12px; }
             .mort-action-btns { flex-direction: column; }
@@ -197,94 +285,132 @@
         </div>
     </div>
 
-    <div class="grid-container">
-        <!-- 1. General Parameters Panel -->
-        <div class="panel">
-            <h2>⚙️ 系統與參數設定</h2>
-            <div class="scrollable-content">
-                <div class="cloud-settings">
-                    <div style="font-size: 12px; font-weight: bold; color: #d35400; margin-bottom: 8px;">☁️ 雲端同步設定 (GitHub Gist)</div>
-                    <div class="form-group">
-                        <label>GitHub Token (PAT)</label>
-                        <input type="password" id="ghToken" placeholder="ghp_xxxx..." onchange="saveCloudCredentials()">
+    <!-- Collapsible Settings Drawer (Collapsed by default) -->
+    <div class="settings-drawer">
+        <div class="settings-drawer-header" onclick="toggleSettingsDrawer()">
+            <h2>⚙️ 參數與資產設定（系統參數 / 房產 / 房貸明細）</h2>
+            <span id="settingsDrawerToggleText" style="font-size: 13px; color: #2980b9; font-weight: bold;">展開設定 ▼</span>
+        </div>
+        <div id="settingsDrawerBody" class="settings-drawer-body collapsed">
+            <div class="grid-container">
+                <!-- 1. General Parameters Panel -->
+                <div class="panel">
+                    <h2>⚙️ 系統與參數設定</h2>
+                    <div class="scrollable-content">
+                        <div class="cloud-settings">
+                            <div style="font-size: 12px; font-weight: bold; color: #d35400; margin-bottom: 8px;">☁️ 雲端同步設定 (GitHub Gist)</div>
+                            <div class="form-group">
+                                <label>GitHub Token (PAT)</label>
+                                <input type="password" id="ghToken" placeholder="ghp_xxxx..." onchange="saveCloudCredentials()">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label>Gist ID</label>
+                                <input type="text" id="ghGistId" placeholder="abcdef123..." onchange="saveCloudCredentials()">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label style="color: #27ae60; font-weight: bold;">投資起始日</label>
+                            <input type="date" id="investStartDate" onchange="runSimulationAndDraw()">
+                        </div>
+                        <div class="form-group">
+                            <label>初始本金 (萬)</label>
+                            <input type="number" id="initInv" value="960" onchange="runSimulationAndDraw()">
+                        </div>
+                        <div class="form-group">
+                            <label>投資報酬率 (%)</label>
+                            <input type="number" id="annualRate" value="8.0" step="0.1" onchange="runSimulationAndDraw()">
+                        </div>
+                        <div class="form-group">
+                            <label>初始月投入 (萬)</label>
+                            <input type="number" id="initInvest" value="2.0" step="0.1" onchange="runSimulationAndDraw()">
+                        </div>
+                        <div class="form-group" style="justify-content: flex-start; gap: 10px; font-size: 12px;">
+                            <input type="radio" name="investMode" id="modeRate" value="rate" onchange="runSimulationAndDraw()"> 
+                            <label for="modeRate">年增率(%)</label>
+                            <input type="radio" name="investMode" id="modeFixed" value="fixed" checked onchange="runSimulationAndDraw()"> 
+                            <label for="modeFixed">年多存固定金額(萬)</label>
+                        </div>
+                        <div class="form-group">
+                            <label>每年「月投入」多存 (萬/%)</label>
+                            <input type="number" id="yearlyAdd" value="0.1" step="0.1" onchange="runSimulationAndDraw()">
+                        </div>
+                        
+                        <hr style="border: 0; border-top: 1px dashed #ccc; margin: 12px 0;">
+                        
+                        <div class="form-group">
+                            <label style="color: #2980b9; font-weight: bold;">單筆額外投入 (萬)</label>
+                            <input type="number" id="extraInvest" value="0" step="10" onchange="runSimulationAndDraw()">
+                        </div>
+                        <div class="form-group">
+                            <label style="color: #2980b9; font-weight: bold;">單筆投入年份 (第 N 年)</label>
+                            <input type="number" id="extraInvestYear" value="5" onchange="runSimulationAndDraw()">
+                        </div>
+
+                        <hr style="border: 0; border-top: 1px dashed #ccc; margin: 12px 0;">
+
+                        <div class="form-group">
+                            <label>退休年資 (年)</label>
+                            <input type="number" id="retireYear" value="20" onchange="runSimulationAndDraw()">
+                        </div>
+                        <div class="form-group">
+                            <label>退休月提領 (萬)</label>
+                            <input type="number" id="retireWithdraw" value="10.0" step="0.1" onchange="runSimulationAndDraw()">
+                        </div>
+                        <div class="form-group">
+                            <label>退休月投入 (萬)</label>
+                            <input type="number" id="retireInvest" value="2.0" step="0.1" onchange="runSimulationAndDraw()">
+                        </div>
                     </div>
-                    <div class="form-group" style="margin-bottom: 0;">
-                        <label>Gist ID</label>
-                        <input type="text" id="ghGistId" placeholder="abcdef123..." onchange="saveCloudCredentials()">
-                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label style="color: #27ae60; font-weight: bold;">投資起始日</label>
-                    <input type="date" id="investStartDate" onchange="runSimulationAndDraw()">
-                </div>
-                <div class="form-group">
-                    <label>初始本金 (萬)</label>
-                    <input type="number" id="initInv" value="960" onchange="runSimulationAndDraw()">
-                </div>
-                <div class="form-group">
-                    <label>投資報酬率 (%)</label>
-                    <input type="number" id="annualRate" value="8.0" step="0.1" onchange="runSimulationAndDraw()">
-                </div>
-                <div class="form-group">
-                    <label>初始月投入 (萬)</label>
-                    <input type="number" id="initInvest" value="2.0" step="0.1" onchange="runSimulationAndDraw()">
-                </div>
-                <div class="form-group" style="justify-content: flex-start; gap: 10px; font-size: 12px;">
-                    <input type="radio" name="investMode" id="modeRate" value="rate" onchange="runSimulationAndDraw()"> 
-                    <label for="modeRate">年增率(%)</label>
-                    <input type="radio" name="investMode" id="modeFixed" value="fixed" checked onchange="runSimulationAndDraw()"> 
-                    <label for="modeFixed">年多存固定金額(萬)</label>
-                </div>
-                <div class="form-group">
-                    <label>每年「月投入」多存 (萬/%)</label>
-                    <input type="number" id="yearlyAdd" value="0.1" step="0.1" onchange="runSimulationAndDraw()">
-                </div>
-                
-                <hr style="border: 0; border-top: 1px dashed #ccc; margin: 12px 0;">
-                
-                <div class="form-group">
-                    <label style="color: #2980b9; font-weight: bold;">單筆額外投入 (萬)</label>
-                    <input type="number" id="extraInvest" value="0" step="10" onchange="runSimulationAndDraw()">
-                </div>
-                <div class="form-group">
-                    <label style="color: #2980b9; font-weight: bold;">單筆投入年份 (第 N 年)</label>
-                    <input type="number" id="extraInvestYear" value="5" onchange="runSimulationAndDraw()">
+                <!-- 2. Properties Panel -->
+                <div class="panel">
+                    <h2>🏠 房產 <button class="btn btn-primary" style="padding: 3px 6px; font-size: 11px;" onclick="addProperty(1000, 2.0, true)">+ 新增</button></h2>
+                    <div class="scrollable-content" id="propertiesList"></div>
                 </div>
 
-                <hr style="border: 0; border-top: 1px dashed #ccc; margin: 12px 0;">
-
-                <div class="form-group">
-                    <label>退休年資 (年)</label>
-                    <input type="number" id="retireYear" value="20" onchange="runSimulationAndDraw()">
-                </div>
-                <div class="form-group">
-                    <label>退休月提領 (萬)</label>
-                    <input type="number" id="retireWithdraw" value="10.0" step="0.1" onchange="runSimulationAndDraw()">
-                </div>
-                <div class="form-group">
-                    <label>退休月投入 (萬)</label>
-                    <input type="number" id="retireInvest" value="2.0" step="0.1" onchange="runSimulationAndDraw()">
+                <!-- 3. Mortgages Panel -->
+                <div class="panel">
+                    <h2>🏦 房貸明細 <button class="btn btn-primary" style="padding: 3px 6px; font-size: 11px;" onclick="addMortgage(1000, 2.0, 30, 0, false, null, [], [], '', false, true)">+ 新增</button></h2>
+                    <div class="scrollable-content" id="mortgagesList"></div>
                 </div>
             </div>
         </div>
-
-        <!-- 2. Properties Panel -->
-        <div class="panel">
-            <h2>🏠 房產 <button class="btn btn-primary" style="padding: 3px 6px; font-size: 11px;" onclick="addProperty(1000, 2.0, true)">+ 新增</button></h2>
-            <div class="scrollable-content" id="propertiesList"></div>
-        </div>
-
-        <!-- 3. Mortgages Panel -->
-        <div class="panel">
-            <h2>🏦 房貸明細 <button class="btn btn-primary" style="padding: 3px 6px; font-size: 11px;" onclick="addMortgage(1000, 2.0, 30, 0, false, null, [], [], '', false, true)">+ 新增</button></h2>
-            <div class="scrollable-content" id="mortgagesList"></div>
-        </div>
     </div>
 
-    <!-- Chart Section -->
-    <div class="chart-container">
-        <canvas id="financeChart"></canvas>
+    <!-- Main Charts Section -->
+    <div class="charts-wrapper">
+        <!-- Chart 1: Long-term Asset Overview Trend -->
+        <div class="chart-card">
+            <div class="chart-card-header">
+                <h2>📈 各項資產概況趨勢圖（30 年推估）</h2>
+            </div>
+            <div class="chart-canvas-box">
+                <canvas id="financeChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart 2: Monthly Actual Asset Trend (Default last 12 months) -->
+        <div class="chart-card">
+            <div class="chart-card-header">
+                <h2>📊 每月實際資產變化圖</h2>
+                <div class="chart-controls">
+                    <button id="btnTypeBar" class="btn btn-outline active" onclick="setMonthlyChartType('bar')">直方圖</button>
+                    <button id="btnTypeLine" class="btn btn-outline" onclick="setMonthlyChartType('line')">折線圖</button>
+                    <span style="color: #ccc;">|</span>
+                    <button id="btnRange12" class="btn btn-outline active" onclick="setMonthlyChartRange(12)">最近 12 個月</button>
+                    <button id="btnRangeAll" class="btn btn-outline" onclick="setMonthlyChartRange(0)">全部月份</button>
+                </div>
+            </div>
+            <div class="chart-canvas-box monthly-box">
+                <canvas id="monthlyActualChart"></canvas>
+                <div id="monthlyChartEmpty" class="empty-chart-state">
+                    <span>尚未紀錄任何月份的實際資產數據</span>
+                    <button class="btn btn-success" style="font-size: 13px; padding: 6px 14px;" onclick="openActualAssetModal()">+ 立即紀錄本月資產</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Details Table Modal -->
@@ -406,6 +532,10 @@
 
     <script>
         let chartInstance = null;
+        let monthlyChartInstance = null;
+        let monthlyChartType = 'bar';   // 'bar' or 'line'
+        let monthlyChartRange = 12;     // 12 (recent 12 months) or 0 (all months)
+
         let propertyCount = 0;
         let mortgageCount = 0;
         let activePrepayMortId = null; 
@@ -419,6 +549,34 @@
 
         let autoSaveTimeout = null;
         let isFetchingCloud = false;
+
+        // --- Settings Drawer Toggle ---
+        function toggleSettingsDrawer() {
+            const body = document.getElementById('settingsDrawerBody');
+            const toggleText = document.getElementById('settingsDrawerToggleText');
+            if (body.classList.contains('collapsed')) {
+                body.classList.remove('collapsed');
+                toggleText.innerText = '收合設定 ▲';
+            } else {
+                body.classList.add('collapsed');
+                toggleText.innerText = '展開設定 ▼';
+            }
+        }
+
+        // --- Monthly Chart Controls ---
+        function setMonthlyChartType(type) {
+            monthlyChartType = type;
+            document.getElementById('btnTypeBar').classList.toggle('active', type === 'bar');
+            document.getElementById('btnTypeLine').classList.toggle('active', type === 'line');
+            drawMonthlyActualChart();
+        }
+
+        function setMonthlyChartRange(monthsCount) {
+            monthlyChartRange = monthsCount;
+            document.getElementById('btnRange12').classList.toggle('active', monthsCount === 12);
+            document.getElementById('btnRangeAll').classList.toggle('active', monthsCount === 0);
+            drawMonthlyActualChart();
+        }
 
         // --- Cloud API Integration ---
         function setSyncStatus(state, message) {
@@ -1449,6 +1607,7 @@
                 nwD.slice(0, 31),
                 actualD.slice(0, 31)
             );
+            drawMonthlyActualChart();
         }
 
         function drawChart(labels, invD, houseD, debtD, nwD, actualD) {
@@ -1482,6 +1641,87 @@
                                     if (context.raw === null || context.raw === undefined) return null;
                                     return context.dataset.label + ': ' + Math.round(context.raw).toLocaleString() + ' 萬'; 
                                 } 
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- Monthly Actual Asset Bar/Line Chart ---
+        function drawMonthlyActualChart() {
+            const emptyState = document.getElementById('monthlyChartEmpty');
+            const canvas = document.getElementById('monthlyActualChart');
+            const sortedMonths = Object.keys(actualAssetsData).sort((a, b) => a.localeCompare(b));
+
+            if (sortedMonths.length === 0) {
+                if (monthlyChartInstance) {
+                    monthlyChartInstance.destroy();
+                    monthlyChartInstance = null;
+                }
+                emptyState.style.display = 'flex';
+                canvas.style.display = 'none';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            canvas.style.display = 'block';
+
+            // Slice to recent 12 months if monthlyChartRange === 12
+            const displayMonths = (monthlyChartRange > 0 && sortedMonths.length > monthlyChartRange)
+                ? sortedMonths.slice(-monthlyChartRange)
+                : sortedMonths;
+
+            const values = displayMonths.map(ym => parseFloat(actualAssetsData[ym]));
+
+            const ctx = canvas.getContext('2d');
+            if (monthlyChartInstance) monthlyChartInstance.destroy();
+
+            const isBar = monthlyChartType === 'bar';
+
+            monthlyChartInstance = new Chart(ctx, {
+                type: monthlyChartType,
+                data: {
+                    labels: displayMonths,
+                    datasets: [{
+                        label: '每月實際資產 (萬元)',
+                        data: values,
+                        borderColor: '#f39c12',
+                        backgroundColor: isBar ? 'rgba(243, 156, 18, 0.7)' : 'rgba(243, 156, 18, 0.15)',
+                        borderWidth: isBar ? 1 : 3,
+                        borderRadius: isBar ? 4 : 0,
+                        fill: !isBar,
+                        tension: 0.2,
+                        pointRadius: isBar ? 0 : 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        x: { ticks: { maxRotation: 45, minRotation: 0 } },
+                        y: {
+                            beginAtZero: false,
+                            ticks: { callback: function(value) { return value.toLocaleString() + ' 萬'; } }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const ym = context.label;
+                                    const val = context.raw;
+                                    const prevVal = actualAssetsData[getPrevMonthKey(ym)];
+                                    let text = `實際資產: ${val.toLocaleString()} 萬`;
+                                    if (prevVal !== undefined && prevVal !== null && prevVal > 0) {
+                                        const diff = val - prevVal;
+                                        const pct = (diff / prevVal) * 100;
+                                        const sign = diff > 0 ? '+' : '';
+                                        text += ` (MoM: ${sign}${pct.toFixed(2)}% / ${sign}${diff.toFixed(1)}萬)`;
+                                    }
+                                    return text;
+                                }
                             }
                         }
                     }
