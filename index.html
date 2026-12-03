@@ -35,6 +35,8 @@
         .btn { padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; transition: 0.3s; }
         .btn-primary { background-color: #2980b9; color: white; }
         .btn-primary:hover { background-color: #1f618d; }
+        .btn-success { background-color: #27ae60; color: white; }
+        .btn-success:hover { background-color: #1e8449; }
         .btn-danger { background-color: #e74c3c; color: white; }
         .btn-danger:hover { background-color: #c0392b; }
         .btn-warning { background-color: #d35400; color: white; }
@@ -63,14 +65,14 @@
         
         .form-group { margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
         .form-group label { font-size: 13px; font-weight: 500; }
-        .form-group input[type="number"], .form-group input[type="date"], .form-group input[type="text"], .form-group input[type="password"] { 
-            width: 95px; padding: 4px; border: 1px solid #ccc; border-radius: 4px; text-align: right; font-family: inherit;
+        .form-group input[type="number"], .form-group input[type="date"], .form-group input[type="month"], .form-group input[type="text"], .form-group input[type="password"] { 
+            width: 110px; padding: 4px; border: 1px solid #ccc; border-radius: 4px; text-align: right; font-family: inherit;
         }
-        .form-group input[type="date"] { font-size: 11px; }
+        .form-group input[type="date"], .form-group input[type="month"] { font-size: 12px; }
         .form-group input[type="text"], .form-group input[type="password"] { text-align: left; }
         .form-group input[type="checkbox"] { margin-right: 5px; }
         
-        /* Mortgage Card Styles & Collapse Features - UPDATED FOR CLEANER UI */
+        /* Mortgage Card Styles & Collapse Features */
         .item-card { background: #f9f9f9; border: 1px solid #e0e0e0; padding: 10px; border-radius: 6px; margin-bottom: 10px; position: relative; }
         .card-header { 
             display: flex; 
@@ -79,16 +81,15 @@
             cursor: pointer; 
             padding-bottom: 5px; 
             border-bottom: 1px solid transparent; 
-            flex-wrap: nowrap; /* Prevent wrapping */
+            flex-wrap: nowrap;
         }
         .card-header:hover { opacity: 0.8; }
         
-        /* Left side: Title + Summary (Flex to shrink title if needed) */
         .card-header-left {
             display: flex;
             align-items: center;
             flex: 1;
-            min-width: 0; /* Important for flex truncation */
+            min-width: 0;
             gap: 10px;
         }
         
@@ -99,25 +100,24 @@
             font-weight: bold; 
             white-space: nowrap;
             overflow: hidden;
-            text-overflow: ellipsis; /* Add ... if title is too long */
+            text-overflow: ellipsis;
             flex-shrink: 1;
         }
         
         .mort-summary { 
-            font-size: 11px; /* Slightly smaller to fit more info */
+            font-size: 11px;
             color: #27ae60; 
             font-weight: bold; 
-            white-space: nowrap; /* Never wrap summary */
+            white-space: nowrap;
             display: none; 
-            flex-shrink: 0; /* Summary should not shrink, only title shrinks */
+            flex-shrink: 0;
         }
         
-        /* Right side: Delete btn + Toggle icon */
         .card-header-right {
             display: flex;
             align-items: center;
             flex-shrink: 0;
-            gap: 8px; /* Consistent spacing between btn and icon */
+            gap: 8px;
         }
 
         .mort-body { transition: max-height 0.3s ease; overflow: hidden; display: block; }
@@ -144,11 +144,11 @@
         /* Modals */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
         .modal-content { 
-            background: #fff; width: 95%; max-width: 1200px; margin: auto; padding: 20px; 
+            background: #fff; width: 95%; max-width: 1280px; margin: auto; padding: 20px; 
             border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
             height: 94vh; display: flex; flex-direction: column; box-sizing: border-box;
         }
-        .modal-content.small { width: 600px; height: auto; max-height: 80vh; }
+        .modal-content.small { width: 650px; height: auto; max-height: 85vh; }
         .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-shrink: 0;}
         .modal-header h2 { margin: 0; font-size: 18px; }
         .table-scroll-container { flex: 1; overflow: auto; border: 1px solid #eee; border-radius: 4px; }
@@ -160,6 +160,10 @@
         
         .cloud-settings { background: #fdf2e9; padding: 10px; border-radius: 6px; margin-bottom: 12px; border: 1px solid #fad7a1; }
         .cloud-settings .form-group input { width: 150px; }
+
+        .growth-pos { color: #27ae60; font-weight: bold; }
+        .growth-neg { color: #e74c3c; font-weight: bold; }
+        .growth-neu { color: #7f8c8d; }
 
         @media (max-width: 768px) {
             body { height: auto; overflow-y: auto; padding: 10px; }
@@ -174,8 +178,6 @@
             .details-table th, .details-table td { padding: 6px 8px; font-size: 12px; }
             .mort-action-btns { flex-direction: column; }
             .mort-action-btns button { width: 100%; margin-bottom: 5px; }
-            
-            /* Further UI tweaks for small screens */
             .mort-summary { font-size: 10px; }
         }
         
@@ -188,6 +190,7 @@
     <div class="dashboard-header">
         <h1>📊 退休財務儀表板 <span id="syncStatus" class="sync-status">未連接雲端</span></h1>
         <div>
+            <button class="btn btn-success" onclick="openActualAssetModal()">📈 實際資產</button>
             <button class="btn btn-primary" onclick="forceSyncFromCloud()" style="background-color: #8e44ad;">📥 雲端同步</button>
             <button class="btn btn-primary" onclick="openDetailsModal()">📄 查看明細</button>
             <button class="btn btn-danger" onclick="resetData()">↺ 重置設定</button>
@@ -295,6 +298,44 @@
         </div>
     </div>
 
+    <!-- Actual Monthly Asset Tracking Modal -->
+    <div class="modal-overlay" id="actualAssetModal">
+        <div class="modal-content small">
+            <div class="modal-header">
+                <h2>📈 每月實際資產紀錄 (MoM / YoY)</h2>
+                <button class="btn btn-danger" onclick="closeActualAssetModal()">✖ 關閉</button>
+            </div>
+            <div style="background: #f9f9f9; padding: 15px; border-radius: 6px; border: 1px solid #ddd; margin-bottom: 15px;">
+                <h4 style="margin-top:0; margin-bottom: 10px; color: #27ae60;">+ 新增 / 更新當月實際資產</h4>
+                <div class="form-group">
+                    <label>紀錄月份 (YYYY-MM)</label>
+                    <input type="month" id="newActualMonth" style="width: 140px;">
+                </div>
+                <div class="form-group">
+                    <label>實際資產總額 (萬)</label>
+                    <input type="number" step="0.1" id="newActualVal" placeholder="例如: 1050.5" style="width: 140px;">
+                </div>
+                <div style="text-align: right; margin-top: 10px;">
+                    <button class="btn btn-success" onclick="saveActualAssetRecord()">儲存紀錄</button>
+                </div>
+            </div>
+            <div class="table-scroll-container" style="max-height: 320px;">
+                <table class="details-table">
+                    <thead>
+                        <tr>
+                            <th>月份</th>
+                            <th>實際資產 (萬)</th>
+                            <th>MoM (月增)</th>
+                            <th>YoY (年增)</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="actualAssetListBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <!-- Prepayment History Modal -->
     <div class="modal-overlay" id="prepayModal">
         <div class="modal-content small">
@@ -369,6 +410,9 @@
         let mortgageCount = 0;
         let activePrepayMortId = null; 
         let activeRateMortId = null;
+        
+        // Stores actual monthly asset records as { "YYYY-MM": amountInTenThousands }
+        let actualAssetsData = {};
         
         const LOCAL_SAVE_KEY = 'retireDashboardData_v5'; 
         const CREDENTIALS_KEY = 'retireCloudCredentials';
@@ -507,6 +551,7 @@
                     document.getElementById('retireYear').value = state.retireYear;
                     document.getElementById('retireWithdraw').value = state.retireWithdraw;
                     document.getElementById('retireInvest').value = state.retireInvest;
+                    actualAssetsData = state.actualAssets || {};
 
                     state.properties.forEach(p => addProperty(p.value, p.rate, false));
                     state.mortgages.forEach(m => addMortgage(
@@ -525,8 +570,14 @@
             return new Date().toISOString().split('T')[0];
         }
 
+        function getCurrentMonthString() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        }
+
         function loadDefaults() {
             document.getElementById('investStartDate').value = getTodayString();
+            actualAssetsData = {};
             addProperty(2500, -0.5, false);
             addMortgage(1297.5, 2.19, 26, 2, false, getTodayString(), [], [], '', false, false);
         }
@@ -557,6 +608,7 @@
                 retireYear: document.getElementById('retireYear').value,
                 retireWithdraw: document.getElementById('retireWithdraw').value,
                 retireInvest: document.getElementById('retireInvest').value,
+                actualAssets: actualAssetsData,
                 properties: [],
                 mortgages: []
             };
@@ -599,6 +651,91 @@
             autoSaveTimeout = setTimeout(() => {
                 pushStateToCloud(stateStr);
             }, 1500);
+        }
+
+        // --- Actual Asset Tracking (MoM / YoY) ---
+        function getPrevMonthKey(ym) {
+            const [y, m] = ym.split('-').map(Number);
+            const prevDate = new Date(y, m - 2, 1);
+            return `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function getPrevYearKey(ym) {
+            const [y, m] = ym.split('-').map(Number);
+            return `${y - 1}-${String(m).padStart(2, '0')}`;
+        }
+
+        function formatGrowthHtml(currentVal, baseVal) {
+            if (baseVal === undefined || baseVal === null || baseVal === 0) {
+                return '<span class="growth-neu">-</span>';
+            }
+            const diff = currentVal - baseVal;
+            const pct = (diff / baseVal) * 100;
+            const sign = diff > 0 ? '+' : '';
+            const cls = diff > 0 ? 'growth-pos' : (diff < 0 ? 'growth-neg' : 'growth-neu');
+            return `<span class="${cls}">${sign}${pct.toFixed(2)}% (${sign}${diff.toFixed(1)}萬)</span>`;
+        }
+
+        function openActualAssetModal() {
+            document.getElementById('newActualMonth').value = getCurrentMonthString();
+            document.getElementById('newActualVal').value = '';
+            renderActualAssetList();
+            document.getElementById('actualAssetModal').style.display = 'flex';
+        }
+
+        function closeActualAssetModal() {
+            document.getElementById('actualAssetModal').style.display = 'none';
+        }
+
+        function renderActualAssetList() {
+            const tbody = document.getElementById('actualAssetListBody');
+            const months = Object.keys(actualAssetsData).sort((a, b) => b.localeCompare(a));
+
+            if (months.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="color: #999;">目前尚未紀錄任何月份的實際資產</td></tr>';
+                return;
+            }
+
+            let html = '';
+            months.forEach(ym => {
+                const val = parseFloat(actualAssetsData[ym]);
+                const prevMonthVal = actualAssetsData[getPrevMonthKey(ym)];
+                const prevYearVal = actualAssetsData[getPrevYearKey(ym)];
+
+                html += `
+                    <tr>
+                        <td style="font-weight: bold;">${ym}</td>
+                        <td style="color: #2c3e50; font-weight: bold;">${val.toLocaleString()} 萬</td>
+                        <td>${formatGrowthHtml(val, prevMonthVal)}</td>
+                        <td>${formatGrowthHtml(val, prevYearVal)}</td>
+                        <td><button class="btn btn-danger" style="padding: 2px 8px; font-size: 11px;" onclick="deleteActualAssetRecord('${ym}')">刪除</button></td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function saveActualAssetRecord() {
+            const ym = document.getElementById('newActualMonth').value;
+            const val = parseFloat(document.getElementById('newActualVal').value);
+
+            if (!ym || isNaN(val) || val < 0) {
+                alert('請輸入正確的月份與實際資產金額！');
+                return;
+            }
+
+            actualAssetsData[ym] = val;
+            document.getElementById('newActualVal').value = '';
+            renderActualAssetList();
+            runSimulationAndDraw();
+        }
+
+        function deleteActualAssetRecord(ym) {
+            if (confirm(`⚠️ 確定要刪除【${ym}】的實際資產紀錄嗎？`)) {
+                delete actualAssetsData[ym];
+                renderActualAssetList();
+                runSimulationAndDraw();
+            }
         }
 
         // --- UI Interactions ---
@@ -1082,7 +1219,7 @@
             let currentBuffer = 0;
             let cumulativeInvestment = curInv; 
             
-            let invD = [], nwD = [], houseD = [], debtD = [], labels = [];
+            let invD = [], nwD = [], houseD = [], debtD = [], actualD = [], labels = [];
             let r_monthly = Math.pow(1 + parseFloat(g.annualRate) / 100, 1 / 12) - 1;
 
             let initialTotalHouseVal = 0;
@@ -1091,11 +1228,16 @@
             let initialTotalDebt = 0;
             mortgages.forEach(m => { initialTotalDebt += m.balance; });
 
+            // Check for an actual asset record for the month prior to simulation start (Year 0)
+            const prevStartMonthKey = getPrevMonthKey(formatYYYYMM(simStartBase));
+            const year0Actual = actualAssetsData[prevStartMonthKey] !== undefined ? parseFloat(actualAssetsData[prevStartMonthKey]) : null;
+
             labels.push(`第 0 年`);
             invD.push(curInv / 10000);
             houseD.push(initialTotalHouseVal / 10000);
             debtD.push(initialTotalDebt / 10000);
             nwD.push((curInv + initialTotalHouseVal - initialTotalDebt) / 10000);
+            actualD.push(year0Actual);
 
             let tableHTML = `
                 <table class="details-table">
@@ -1109,6 +1251,9 @@
                             <th>[投資] 本月投入</th> 
                             <th>[投資] 累積成本</th> 
                             <th style="color: #2980b9;">[投資] 預估餘額</th>
+                            <th style="color: #27ae60;">[實際] 紀錄資產</th>
+                            <th>MoM (月增)</th>
+                            <th>YoY (年增)</th>
                         </tr>
                     </thead>
                     <tbody>`;
@@ -1122,6 +1267,9 @@
                 <td>-</td>
                 <td>${Math.round(curInv).toLocaleString()} 元</td>
                 <td style="color: #2980b9;">${Math.round(curInv).toLocaleString()} 元</td>
+                <td>${year0Actual !== null ? `<span style="color:#27ae60;">${year0Actual.toLocaleString()} 萬</span>` : '-'}</td>
+                <td>-</td>
+                <td>-</td>
             </tr>`;
 
             for (let y = 1; y <= 50; y++) {
@@ -1145,13 +1293,15 @@
                 }
 
                 let eoyDebt = 0;
+                let latestActualInYear = null; // Track latest recorded actual asset within this year
 
                 for (let m = 1; m <= 12; m++) {
                     let currentSimMonthDate = new Date(simStartBase);
                     currentSimMonthDate.setMonth(simStartBase.getMonth() + (y - 1) * 12 + (m - 1));
                     let simY = currentSimMonthDate.getFullYear();
                     let simM = currentSimMonthDate.getMonth();
-                    let dateLabel = `${formatYYYYMM(currentSimMonthDate)} (第 ${y} 年 ${m} 月)`;
+                    let ymKey = formatYYYYMM(currentSimMonthDate);
+                    let dateLabel = `${ymKey} (第 ${y} 年 ${m} 月)`;
 
                     let currentMonthInput = (y <= parseInt(g.retireYear)) ? (Input_y * 10000) : (parseFloat(g.retireInvest) * 10000);
                     
@@ -1253,6 +1403,15 @@
 
                     let didWithdraw300k = (y <= parseInt(g.retireYear) && needToWithdraw) ? '是' : '否';
 
+                    // Match actual monthly asset record for this month
+                    const actualVal = actualAssetsData[ymKey];
+                    if (actualVal !== undefined) {
+                        latestActualInYear = parseFloat(actualVal);
+                    }
+                    const actualCell = (actualVal !== undefined) ? `<span style="color:#27ae60; font-weight:bold;">${parseFloat(actualVal).toLocaleString()} 萬</span>` : '-';
+                    const momCell = (actualVal !== undefined) ? formatGrowthHtml(parseFloat(actualVal), actualAssetsData[getPrevMonthKey(ymKey)]) : '-';
+                    const yoyCell = (actualVal !== undefined) ? formatGrowthHtml(parseFloat(actualVal), actualAssetsData[getPrevYearKey(ymKey)]) : '-';
+
                     tableHTML += `<tr>
                         <td>${dateLabel}</td>
                         <td>${Math.round(totalMonthlyPayment).toLocaleString()} 元</td>
@@ -1262,6 +1421,9 @@
                         <td>${Math.round(currentMonthInput).toLocaleString()} 元</td>
                         <td>${Math.round(cumulativeInvestment).toLocaleString()} 元</td>
                         <td style="color: #2980b9; font-weight: bold;">${Math.round(curInv).toLocaleString()} 元</td>
+                        <td>${actualCell}</td>
+                        <td>${momCell}</td>
+                        <td>${yoyCell}</td>
                     </tr>`;
 
                     if (m === 12) {
@@ -1273,6 +1435,7 @@
                 houseD.push(currentHouseVal / 10000);
                 debtD.push(eoyDebt / 10000);
                 nwD.push((curInv + currentHouseVal - eoyDebt) / 10000);
+                actualD.push(latestActualInYear);
             } 
 
             tableHTML += `</tbody></table>`;
@@ -1283,11 +1446,12 @@
                 invD.slice(0, 31), 
                 houseD.slice(0, 31), 
                 debtD.slice(0, 31), 
-                nwD.slice(0, 31)
+                nwD.slice(0, 31),
+                actualD.slice(0, 31)
             );
         }
 
-        function drawChart(labels, invD, houseD, debtD, nwD) {
+        function drawChart(labels, invD, houseD, debtD, nwD, actualD) {
             const ctx = document.getElementById('financeChart').getContext('2d');
             if (chartInstance) chartInstance.destroy();
 
@@ -1298,6 +1462,7 @@
                     datasets: [
                         { label: '預估淨資產 (萬元)', data: nwD, borderColor: '#27ae60', backgroundColor: 'transparent', borderWidth: 2, tension: 0.1 },
                         { label: '投資帳戶餘額 (萬元)', data: invD, borderColor: '#2980b9', backgroundColor: 'transparent', borderDash: [5, 5], borderWidth: 2, tension: 0.1 },
+                        { label: '實際紀錄資產 (萬元)', data: actualD, borderColor: '#f39c12', backgroundColor: '#f39c12', borderWidth: 3, pointRadius: 4, spanGaps: true, tension: 0.1 },
                         { label: '房屋總現值 (萬元)', data: houseD, borderColor: '#16a085', backgroundColor: 'transparent', borderWidth: 2, tension: 0.1 },
                         { label: '剩餘房貸總額 (萬元)', data: debtD, borderColor: '#e74c3c', backgroundColor: 'rgba(231, 76, 60, 0.1)', borderWidth: 2, fill: true, tension: 0.1 }
                     ]
@@ -1312,7 +1477,12 @@
                     },
                     plugins: {
                         tooltip: {
-                            callbacks: { label: function(context) { return context.dataset.label + ': ' + Math.round(context.raw).toLocaleString() + ' 萬'; } }
+                            callbacks: { 
+                                label: function(context) { 
+                                    if (context.raw === null || context.raw === undefined) return null;
+                                    return context.dataset.label + ': ' + Math.round(context.raw).toLocaleString() + ' 萬'; 
+                                } 
+                            }
                         }
                     }
                 }
@@ -1324,6 +1494,7 @@
         
         window.onclick = function(event) { 
             if (event.target == document.getElementById('detailsModal')) closeDetailsModal(); 
+            if (event.target == document.getElementById('actualAssetModal')) closeActualAssetModal();
             if (event.target == document.getElementById('prepayModal')) closePrepayModal(); 
             if (event.target == document.getElementById('rateChangeModal')) closeRateModal(); 
         }
